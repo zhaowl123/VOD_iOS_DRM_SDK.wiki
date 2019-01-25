@@ -1,6 +1,6 @@
-版本：3.2.1
+版本：3.3.4
 
-日期：2018-10-26
+日期：2019-1-25
 
 # 1.概述
 iOS点播SDK是适用于iOS平台的云点播SDK。使用此SDK可以与CC视频云服务进行对接，在iOS端使用CC视频的点播功能。
@@ -307,8 +307,21 @@ playerView.delegate =self;//设置代理
           size = 42;
           surroundColor = 0xFF6600;
           url = "http://1.material.bokecc.com/material/1725A8A9604EAE30/3624.srt";
+          subtitleName = "中文";
+          sort = 1
     };
-
+        subtitle2Dic =     {
+          bottom = "0.23";
+          code = "utf-8";
+       	  color = 0x0000FF;
+          font = "Times New Roman";
+          size = 42;
+          surroundColor = 0xFF6600;
+          url = "http://1.material.bokecc.com/material/1725A8A9604EAE30/3624.srt";
+          subtitleName = "英文";
+          sort = 2
+    };
+    defaultSubtitle = 0
     authvalidate =     {
         enable = 0;
         freetime = 15;
@@ -330,7 +343,9 @@ playerView.delegate =self;//设置代理
 - vrmode （整数）1表示当前视频是VR视频 0表示当前视频是普通视频
 - videomarks （打点数组） marktime为打点时间 markdesc打点描述
 - questions(问答数组)showTime显示时间 jump能否跳过 content问题及选项(其中{图片URL}) backSecond回退时间  explainInfo解释 right是否正确
-- subtitleDic(字幕字典信息) bottom离底部的距离比例 code编码格式 color颜色 font字体(如果没有改字体 则用默认字体) size字体大小  surroundColor背景色 url获取字幕的地址
+- subtitleDic(字幕字典信息) bottom离底部的距离比例 code编码格式 color颜色 font字体(如果没有改字体 则用默认字体) size字体大小  surroundColor背景色 url获取字幕的地址 subtitleName字幕名称 sort双语中字幕对应的位置1:上, 2:下 只有一个字幕时sort=0
+- subtitle2Dic 同subtitleDic
+- defaultSubtitle字幕默认显示哪条，取值含义 0: subtitleDic, 1: subtitle2Dic, 2 双语 没有字幕信息该值为-1
 - authvalidate(授权验证字典信息)无此功能的客户返回信息里没有该字段，只有开通了此项功能的客户的返回信息里才有该字段。enable:0代表授权验证不通过，1代表通过 freetime：试看时间 messaage：提示信息
 
 注：视频数据里playurl与spareurl是两个不同的线路 可切换 
