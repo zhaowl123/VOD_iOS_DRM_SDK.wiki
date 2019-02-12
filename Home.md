@@ -100,6 +100,27 @@ SDK实现了移动端在线离线播放、上传、下载的必要接口。使�
     [playerView startRequestPlayInfo];    
 
   ```
+### 3.1.3DRM服务 - 加密视频的播放
+
+在视频播放前，启动DWDrmServer（注意：DWDrmServer对象需要被AppDelegate或者ViewController强引用）
+
+启动DWDrmServer
+```
+  //demo中在 AppDelegate启动的
+   self.drmServer = [[DWDrmServer alloc] initWithListenPort:20140];
+    BOOL drmServerSuccess = [self.drmServer start];
+    if (!drmServerSuccess) {
+        NSLog(@"drmServer 启动失败");
+    }
+
+```
+
+关闭DWDrmServer
+```
+  //根据自己业务逻辑，在合适的位置调用关闭方法即可
+  [self.drmServer stop];
+
+```
 
 ## 3.2上传快速集成
 
