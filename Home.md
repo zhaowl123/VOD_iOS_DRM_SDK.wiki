@@ -105,6 +105,7 @@ SDK实现了移动端在线离线播放、上传、下载的必要接口。使�
 在视频播放前，启动DWDrmServer（注意：DWDrmServer对象需要被AppDelegate或者ViewController强引用）
 
 启动DWDrmServer
+
 ```
   //demo中在 AppDelegate启动的
    self.drmServer = [[DWDrmServer alloc] initWithListenPort:20140];
@@ -116,9 +117,18 @@ SDK实现了移动端在线离线播放、上传、下载的必要接口。使�
 ```
 
 关闭DWDrmServer
+
 ```
   //根据自己业务逻辑，在合适的位置调用关闭方法即可
   [self.drmServer stop];
+
+```
+
+加密视频播放
+加密播放和普通播放逻辑基本一致，不同在于加密播放需启动DWDrmServer，并设置DWPlayerView的drmServerPort，与DWDrmServer对象保持一致。
+
+```
+  player.drmServerPort = drmServer.listenPort;
 
 ```
 
