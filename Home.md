@@ -1,6 +1,6 @@
-版本：3.3.4
+版本：3.3.5
 
-日期：2019-1-25
+日期：2019-2-14
 
 # 1.概述
 iOS点播SDK是适用于iOS平台的云点播SDK。使用此SDK可以与CC视频云服务进行对接，在iOS端使用CC视频的点播功能。
@@ -184,6 +184,22 @@ DWDownloadSessionManager *manager =[DWDownloadSessionManager manager];
        
     }];
 ```
+### 3.3.5批量下载
+```
+        //通过传入userId,key,vid数组，来获取所有vid的下载路径
+        DWBatchDownloadUtility * bdUtility = [[DWBatchDownloadUtility alloc]initWithUserId:DWACCOUNT_USERID key:DWACCOUNT_APIKEY AndVideoIds:videoIds];
+        bdUtility.finishBlock = ^(NSArray * _Nonnull playInfosArray) {
+           //返回获取到的vid下载路径 
+           //具体使用方式，请详见demo 
+        };
+        bdUtility.errorBlock = ^(NSError * _Nonnull error) {
+            
+        };
+        
+        [bdUtility start];
+
+```
+
 # 4.功能使用
 
 ## 4.1播放功能具体使用
