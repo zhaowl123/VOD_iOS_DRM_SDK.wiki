@@ -186,17 +186,17 @@ DWDownloadSessionManager *manager =[DWDownloadSessionManager manager];
 ```
 ### 3.3.5批量下载
 ```
-        //通过传入userId,key,vid数组，来获取所有vid的下载路径
-        DWBatchDownloadUtility * bdUtility = [[DWBatchDownloadUtility alloc]initWithUserId:DWACCOUNT_USERID key:DWACCOUNT_APIKEY AndVideoIds:videoIds];
-        bdUtility.finishBlock = ^(NSArray * _Nonnull playInfosArray) {
-           //返回获取到的vid下载路径 
-           //具体使用方式，请详见demo 
-        };
-        bdUtility.errorBlock = ^(NSError * _Nonnull error) {
+  //通过传入userId,key,vid数组，来获取所有vid的下载路径
+  DWBatchDownloadUtility * bdUtility = [[DWBatchDownloadUtility alloc]initWithUserId:DWACCOUNT_USERID key:DWACCOUNT_APIKEY AndVideoIds:videoIds];
+  bdUtility.finishBlock = ^(NSArray * _Nonnull playInfosArray) {
+  //返回获取到的vid下载路径 
+  //具体使用方式，请详见demo 
+  };
+  bdUtility.errorBlock = ^(NSError * _Nonnull error) {
             
-        };
+  };
         
-        [bdUtility start];
+  [bdUtility start];
 
 ```
 
