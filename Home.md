@@ -902,18 +902,18 @@ DWUIImagePickerControllerMediaTypeImage
 //在Appdelegate中进行后台下载设置
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
-     //是否允许移动流量下载
-    [DWDownloadSessionManager manager].allowsCellular =YES;
     //后台下载设置 
      [[DWDownloadSessionManager manager] configureBackroundSession];//必须设置
  }
   
 //初始化DWDownloadSessionManager  manager是个单例
 DWDownloadSessionManager *manager =[DWDownloadSessionManager manager];
-//设置 DWDownloadModel 注:若你所下载的 videoId 未启用视频加密功能，则保存的文件扩展名[必须]是 mp4，responseToken  userId  videoId均为nil 否则无法播放。 若你所下载的 videoId 启用了视频加密功能，则保存的文件扩展名[必须]是 pcm，responseToken  userId  videoId必须有值  否则无法播放。详情参见Demo。
-DWDownloadModel *loadModel =[[DWDownloadModel alloc]initWithURLString:urlString filePath:videoPath responseToken:nil userId:nil videoId:nil];
+
+//新建下载任务 详情参见Demo。
+DWDownloadModel * model = [DWDownloadSessionManager createDownloadModel:[videoInfo objectForKey:@"playurl"]  MediaType:[NSString stringWithFormat:@"%@",[videoInfo objectForKey:@"mediatype"]] Definition:[NSString stringWithFormat:@"%@",[videoInfo objectForKey:@"definition"]] videoId:self.currentVideoId Token:[self.playInfo objectForKey:@"token"] AndUserId:DWACCOUNT_USERID];
+
 //开始下载
-[manager startWithDownloadModel:loadModel progress:^(DWDownloadProgress *progress,DWDownloadModel *downloadModel) {
+[manager startWithDownloadModel: model progress:^(DWDownloadProgress *progress,DWDownloadModel *downloadModel) {
     progress下载的进度   调用DWDownloadUtility 解析相关进度的信息
     downloadModel 本次下载的downloadModel   
         
@@ -932,106 +932,6 @@ DWDownloadModel *loadModel =[[DWDownloadModel alloc]initWithURLString:urlString 
 
 ### 4.3.3DWDownloadSessionManager中开放的API 具体详情参见demo。也可使用代理方法更新下载的进度和状态。注：如无特殊需要 maxDownloadCount resumeDownloadFIFO isBatchDownload 均不需要设置。
 
-```
-// 下载代理
-@protocol DWDownloadDelegate <NSObject>
-
-// 更新下载进度
-- (void)downloadModel:(DWDownloadModel *)downloadModel didUpdateProgress:(DWDownloadProgress *)progress;
-
-// 更新下载状态
-- (void)downloadModel:(DWDownloadModel *)downloadModel didChangeState:(DWDownloadState)state filePath:(NSString *)filePath error:(NSError *)error;
-
-@end
-
-/**
- *  下载管理类 封装NSURLSessionDownloadTask
- */
-@interface DWDownloadSessionManager : NSObject<NSURLSessionDownloadDelegate>
-
-// 下载代理
-@property (nonatomic,weak) id<DWDownloadDelegate> delegate;
-
-// 等待中的模型 只读
-@property (nonatomic, strong,readonly) NSMutableArray *waitingDownloadModels;
-
-// 下载中的模型 只读
-@property (nonatomic, strong,readonly) NSMutableArray *downloadingModels;
-
-/*
- * maxDownloadCount resumeDownloadFIFO起作用的前提是设置 isBatchDownload =NO
- * 设置maxDownloadCount 是为了处理 譬如网络不好的时候 设置一次只下载一个视频 而不是必须要求有多个视频并发下载
- * 注意 最大下载数的概念 是少于或等于
- */
- 
-// 最大下载数
-@property (nonatomic, assign) NSInteger maxDownloadCount;
-
-// 等待下载队列 先进先出 默认YES， 当NO时，先进后出
-@property (nonatomic, assign) BOOL resumeDownloadFIFO;
-
-// 全部并发 默认YES, 当YES时，忽略maxDownloadCount 
-@property (nonatomic, assign) BOOL isBatchDownload;
-
-// 后台session configure
-@property (nonatomic, strong) NSString *backgroundConfigure;
-@property (nonatomic, copy) void (^backgroundSessionCompletionHandler)();
-
-// 后台下载完成后调用 返回文件保存路径filePath
-@property (nonatomic, copy) NSString *(^backgroundSessionDownloadCompleteBlock)(NSString *downloadURL);
-
-// 单例
-+ (DWDownloadSessionManager *)manager;
-
-// 配置后台session
-- (void)configureBackroundSession;
-
-// 获取正在下载模型
-- (DWDownloadModel *)downLoadingModelForURLString:(NSString *)URLString;
-
-// 获取后台运行task
-- (NSURLSessionDownloadTask *)backgroundSessionTasksWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 是否已经下载
-- (BOOL)isDownloadCompletedWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 取消所有完成或失败后台task
-- (void)cancleAllBackgroundSessionTasks;
-
-// 开始下载
-- (DWDownloadModel *)startDownloadURLString:(NSString *)URLString toDestinationPath:(NSString *)destinationPath progress:(DWDownloadProgressBlock)progress state:(DWDownloadStateBlock)state;
-
-// 开始下载 
-- (void)startWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 开始下载
-- (void)startWithDownloadModel:(DWDownloadModel *)downloadModel progress:(DWDownloadProgressBlock)progress state:(DWDownloadStateBlock)state;
-
-// 恢复下载（除非确定对这个model进行了suspend，否则使用start）
-- (void)resumeWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 暂停下载
-- (void)suspendWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 取消下载 YES清除已下载的数据 NO不清除
-- (void)cancleWithDownloadModel:(DWDownloadModel *)downloadModel isClear:(BOOL )isClear;
-
-// 删除下载文件 
-- (void)deleteFileWithDownloadModel:(DWDownloadModel *)downloadModel;
-
-// 删除所有的下载文件 downloadDirectory:对应的文件路径videoPath
-- (void)deleteAllFileWithDownloadDirectory:(NSString *)downloadDirectory;
-
-//根据路径获取resumeData path:传原先的下载URL字符串
-- (NSData *)resumeDataFromFileWithFilePath:(NSString *)path;
-
-//根据新的URL生成新的resumeData resumeData:原先下载的data urlString:新的下载URL字符串
-- (NSData *)newResumeDataFromOldResumeData:(NSData *)resumeData withURLString:(NSString *)urlString;
-
-@end
-注：下载的URL的时效是两小时。两小时后URL失效，可根据开放的API做断点续传。因为iOS11.3后的系统bug，目前在11.3后的系统中无法做URL失效后的断点续传功能，代码中也要相应增加系统版本判断，详情参见demo。
-
-```
 ## 4.4Demo具体使用
 Demo是使用SDK对接CC视频云的示例源码，Demo的设计旨在展示SDK各项功能的使用方法，如果希望应用获得更好的使用体验，要根据需求自行更改。Demo使用流程如下： 
 
