@@ -165,7 +165,7 @@ DWDownloadSessionManager *manager =[DWDownloadSessionManager manager];
 ### 3.3.3初始化DWDownloadModel 
 ```
 //urlString：下载地址字符串 filePath:文件下载路径
- DWDownloadModel *loadModel =[[DWDownloadModel alloc]initWithURLString:urlString filePath:filePath responseToken:nil userId:nil videoId:nil];
+DWDownloadModel * model = [DWDownloadSessionManager createDownloadModel:[videoInfo objectForKey:@"playurl"]  MediaType:[NSString stringWithFormat:@"%@",[videoInfo objectForKey:@"mediatype"]] Definition:[NSString stringWithFormat:@"%@",[videoInfo objectForKey:@"definition"]] videoId:[playInfoDict objectForKey:@"videoId"] Token:[playInfoDict objectForKey:@"token"] AndUserId:DWACCOUNT_USERID];
 ```
 ### 3.3.4开始下载
 ```
