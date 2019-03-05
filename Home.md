@@ -928,9 +928,28 @@ DWDownloadModel * model = [DWDownloadSessionManager createDownloadModel:[videoIn
        
     }];
 
+ 或者调用 [manager startWithDownloadModel:model]; 通过DWDownloadSessionDelegate来回调下载进度
+
+
+//暂停下载 
+[manager suspendWithDownloadModel:model]
+
+//恢复下载
+首先要判断当前URL是否有效，如果有效，调用resumeWithDownloadModel恢复下载，若无效，通过DWPlayInfo重新获取下载链接，调用reStartDownloadUrlWithNewUrlString方法，继续下载
+  if ([manager isValidateURLWithDownloadModel:model]) {
+    NSLog(@"url可用");
+    [manager resumeWithDownloadModel:model];
+  }else{
+    NSLog(@"url不可用");
+    //重新获取下载路径
+    ......
+    //获取到新的下载路径之后
+    [manager reStartDownloadUrlWithNewUrlString:新的下载路径 AndDownloadModel:model];
+  }
+
 ```
 
-### 4.3.3DWDownloadSessionManager中开放的API 具体详情参见demo。也可使用代理方法更新下载的进度和状态。注：如无特殊需要 maxDownloadCount resumeDownloadFIFO isBatchDownload 均不需要设置。
+### 4.3.3DWDownloadSessionManager中开放的API 具体详情参见demo。注：如无特殊需要 maxDownloadCount resumeDownloadFIFO isBatchDownload 均不需要设置。
 
 ## 4.4Demo具体使用
 Demo是使用SDK对接CC视频云的示例源码，Demo的设计旨在展示SDK各项功能的使用方法，如果希望应用获得更好的使用体验，要根据需求自行更改。Demo使用流程如下： 
