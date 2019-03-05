@@ -184,21 +184,6 @@ DWDownloadSessionManager *manager =[DWDownloadSessionManager manager];
        
     }];
 ```
-### 3.3.5批量下载
-```
-  //通过传入userId,key,vid数组，来获取所有vid的下载路径
-  DWBatchDownloadUtility * bdUtility = [[DWBatchDownloadUtility alloc]initWithUserId:DWACCOUNT_USERID key:DWACCOUNT_APIKEY AndVideoIds:videoIds];
-  bdUtility.finishBlock = ^(NSArray * _Nonnull playInfosArray) {
-  //返回获取到的vid下载路径 
-  //具体使用方式，请详见demo 
-  };
-  bdUtility.errorBlock = ^(NSError * _Nonnull error) {
-            
-  };
-        
-  [bdUtility start];
-
-```
 
 # 4.功能使用
 
@@ -928,14 +913,25 @@ DWDownloadModel * model = [DWDownloadSessionManager createDownloadModel:[videoIn
        
     }];
 
- 或者调用 [manager startWithDownloadModel:model]; 通过DWDownloadSessionDelegate来回调下载进度
+ 或者调用 [manager startWithDownloadModel:model]方法， 通过DWDownloadSessionDelegate来回调下载进度
 
+```
 
+### 4.3.3暂停，以及恢复下载
+
+```
 //暂停下载 
 [manager suspendWithDownloadModel:model]
 
 //恢复下载
-首先要判断当前URL是否有效，如果有效，调用resumeWithDownloadModel恢复下载，若无效，通过DWPlayInfo重新获取下载链接，调用reStartDownloadUrlWithNewUrlString方法，继续下载
+[manager resumeWithDownloadModel:model]
+
+```
+
+### 4.3.4下载链接时效性
+
+```
+如果您在后台启用了播放地址有效时间设置，那么再恢复下载时，首先要判断当前URL是否有效，如果有效，调用resumeWithDownloadModel恢复下载，若无效，通过DWPlayInfo重新获取下载链接，调用reStartDownloadUrlWithNewUrlString方法，继续下载
   if ([manager isValidateURLWithDownloadModel:model]) {
     NSLog(@"url可用");
     [manager resumeWithDownloadModel:model];
@@ -949,7 +945,23 @@ DWDownloadModel * model = [DWDownloadSessionManager createDownloadModel:[videoIn
 
 ```
 
-### 4.3.3DWDownloadSessionManager中开放的API 具体详情参见demo。注：如无特殊需要 maxDownloadCount resumeDownloadFIFO isBatchDownload 均不需要设置。
+### 4.3.5批量下载
+```
+  //通过传入userId,key,vid数组，来获取所有vid的下载路径
+  DWBatchDownloadUtility * bdUtility = [[DWBatchDownloadUtility alloc]initWithUserId:DWACCOUNT_USERID key:DWACCOUNT_APIKEY AndVideoIds:videoIds];
+  bdUtility.finishBlock = ^(NSArray * _Nonnull playInfosArray) {
+  //返回获取到的vid下载路径 
+  //具体使用方式，请详见demo 
+  };
+  bdUtility.errorBlock = ^(NSError * _Nonnull error) {
+            
+  };
+        
+  [bdUtility start];
+
+```
+
+### 4.3.6DWDownloadSessionManager中开放的API 具体详情参见demo。注：如无特殊需要 maxDownloadCount resumeDownloadFIFO isBatchDownload 均不需要设置。
 
 ## 4.4Demo具体使用
 Demo是使用SDK对接CC视频云的示例源码，Demo的设计旨在展示SDK各项功能的使用方法，如果希望应用获得更好的使用体验，要根据需求自行更改。Demo使用流程如下： 
